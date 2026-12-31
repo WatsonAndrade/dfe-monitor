@@ -11,10 +11,43 @@ Acompanha avisos, notícias, documentos e legislação dos portais DFe da SVRS
 e atualiza o estado. Na primeira execução só cria a linha de base.
 
 `rodar-local.ps1` faz o ciclo completo: checa, abre uma issue com o resumo, guarda uma cópia em
-`novidades/`, mostra um aviso do Windows e commita o estado. Está agendado no Agendador de Tarefas
-("DFe Monitor", todos os dias às 08:15).
+`novidades/`, mostra um aviso do Windows e commita o estado.
 
 O portal não responde a partir dos servidores do GitHub Actions (timeout de conexão), por isso a execução é local.
+
+## Instalação (Windows)
+
+1. Instale o [Node 18+](https://nodejs.org), o [Git](https://git-scm.com) e o [GitHub CLI](https://cli.github.com).
+2. Faça um fork do repositório, clone o seu fork e entre na pasta.
+3. Entre no GitHub pelo terminal:
+
+   ```powershell
+   gh auth login
+   ```
+
+4. Teste uma checagem sem gravar nada:
+
+   ```powershell
+   node dfe-monitor.js check --sem-salvar
+   ```
+
+5. Agende a execução diária no horário que quiser (o padrão é 08:15):
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\agendar.ps1 -Hora 07:30
+   ```
+
+   O `-ExecutionPolicy Bypass` vale só para esse comando. Sem ele, o Windows costuma bloquear scripts `.ps1` baixados da internet.
+
+Pronto. A partir daí o Windows roda o `rodar-local.ps1` todo dia nessa hora. Se o PC estiver desligado, a checagem roda assim que ele ligar e houver rede.
+
+Para mudar o horário, rode o mesmo comando com outra hora. Para parar:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\agendar.ps1 -Remover
+```
+
+A issue e o commit do estado vão para o seu fork, usando o login do `gh`. O `state/estado.json` do repositório é o ponto de partida; para começar do zero, apague esse arquivo e a primeira execução recria a linha de base sem avisar nada.
 
 ## Uso
 

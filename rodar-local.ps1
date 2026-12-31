@@ -1,4 +1,4 @@
-# Roda o monitor DFe localmente: checa os portais, abre issue se houver novidade
+﻿# Roda o monitor DFe localmente: checa os portais, abre issue se houver novidade
 # e commita o estado. Chamado pelo Agendador de Tarefas (tarefa "DFe Monitor").
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -32,9 +32,12 @@ try {
     if (Test-Path changes.md) {
         gh label create dfe --color 1351b4 --description "Novidades dos portais DFe" --force | Out-Null
         $titulo = "DFe: novidades {0}" -f (Get-Date -Format 'dd/MM/yyyy HH:mm')
-        $corpo = (Get-Content changes.md -Raw -Encoding utf8) + "`n`ncc @WatsonAndrade`n"
+        # repositório e dono vêm do remote atual, então funciona em qualquer fork
+        $repo = gh repo view --json nameWithOwner,owner | ConvertFrom-Json
+        if (-not $repo) { throw "gh nao achou o repositorio (rode 'gh auth login' e confira o remote origin)" }
+        $corpo = (Get-Content changes.md -Raw -Encoding utf8) + "`n`ncc @$($repo.owner.login)`n"
         Set-Content body.md $corpo -Encoding utf8
-        gh issue create --repo WatsonAndrade/dfe-monitor --title $titulo --body-file body.md --label dfe
+        gh issue create --repo $repo.nameWithOwner --title $titulo --body-file body.md --label dfe
         if ($LASTEXITCODE -ne 0) { throw "falha ao abrir issue" }
 
         # Copia local e aviso na tela: o GitHub nao manda e-mail de issue aberta pelo proprio dono.
