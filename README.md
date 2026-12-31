@@ -1,5 +1,7 @@
 # Monitor DFe
 
+Os DFe's recebem atualização o tempo todo: NTs, schemas, tabelas, avisos. Eu precisava ficar sabendo de tudo isso sem me perder no meio e sem abrir os portais na mão, então fiz este projetinho. Ele olha os portais por mim e avisa quando sai algo novo.
+
 Acompanha avisos, notícias, documentos e legislação dos portais DFe da SVRS
 (`https://dfe-portal.svrs.rs.gov.br`): NF-e, NFC-e, CT-e, MDF-e, BP-e, DC-e, NF3e, NFCom, NFAg, NFGas, NF-e ABI e os demais.
 
